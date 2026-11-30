@@ -53,20 +53,20 @@ jobs:
         with:
           ref: ${{ inputs.checkout-ref || github.sha }}
       - name: Anchore Syft SBOM (SPDX)
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
           format: spdx-json
           output-file: syft.spdx.json
           upload-artifact: false
       - name: Anchore Syft SBOM (CycloneDX)
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
           format: cyclonedx-json
           output-file: syft.cdx.json
           upload-artifact: false
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-anchore-syft
           path: |
@@ -83,7 +83,7 @@ jobs:
           ref: ${{ inputs.checkout-ref || github.sha }}
       - name: Resolve scankit root
         id: scankit
-        uses: virangdoshi/scankit/.github/actions/scankit-root@1ad91e20f44f2c19ca672810abb698037bf70036
+        uses: virangdoshi/scankit/.github/actions/scankit-root@4e03dad97d9b4418499e9c48e996822e9b7b27b3
       - name: Install Trivy
         run: |
           set -euo pipefail
@@ -97,7 +97,7 @@ jobs:
         run: |
           trivy fs --format spdx-json --output trivy.spdx.json .
           trivy fs --format cyclonedx --output trivy.cdx.json .
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-trivy
           path: |
@@ -112,13 +112,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.checkout-ref || github.sha }}
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "20"
       - name: cdxgen
         run: |
           npx --yes @cyclonedx/cdxgen@11.2.3 -r -o cdxgen.cdx.json || true
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-cdxgen
           path: cdxgen.cdx.json
@@ -134,13 +134,13 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: sbom-anchore-syft
           path: sbom
       - name: Anchore Grype (SBOM)
         id: grype
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: sbom/syft.cdx.json
           fail-build: ${{ inputs.fail-on-severity != 'NONE' }}
@@ -150,7 +150,7 @@ jobs:
       - name: Anchore Grype JSON report
         if: always()
         id: grype-json
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: sbom/syft.cdx.json
           fail-build: false
@@ -183,13 +183,13 @@ jobs:
                           art["uri"] = stub
           path.write_text(json.dumps(data))
           PY
-      - uses: github/codeql-action/upload-sarif@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always() && steps.grype.outputs.sarif != ''
         with:
           sarif_file: ${{ steps.grype.outputs.sarif }}
           category: sbom-anchore-grype
         continue-on-error: true
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: sbom-anchore-grype
@@ -208,13 +208,13 @@ jobs:
           ref: ${{ inputs.checkout-ref || github.sha }}
       - name: Resolve scankit root
         id: scankit
-        uses: virangdoshi/scankit/.github/actions/scankit-root@1ad91e20f44f2c19ca672810abb698037bf70036
+        uses: virangdoshi/scankit/.github/actions/scankit-root@4e03dad97d9b4418499e9c48e996822e9b7b27b3
       - name: ScanCode
         run: |
           set -euo pipefail
           pip install --require-hashes --only-binary=:all: -r "${{ steps.scankit.outputs.root }}/.github/pinned/scancode-toolkit.txt"
           scancode -clipeu --json-pp scancode.json . || true
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: sbom-scancode-json
